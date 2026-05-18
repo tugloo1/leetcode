@@ -315,7 +315,119 @@ SELECT
 SUM(CASE WHEN income > 50000 THEN 1 else 0 END) as accounts_count
 FROM Accounts
 
+'Subqueries'
+1978. Employees Whose Manager Left the Company
+
+SELECT a.employee_id FROM
+Employees a
+LEFT JOIN Employees b
+ON a.manager_id = b.employee_id
+where a.salary < 30000 AND b.employee_id is NULL AND a.manager_id is not NULL
+order by a.employee_id
+;
+
+626. Exchange Seats
+SELECT
+(CASE WHEN id % 2 = 1 AND id + 1 in (Select id from Seat) THEN id + 1
+      WHEN id % 2 = 0 THEN id - 1
+      ELSE id END) as id,
+student
+FROM Seat
+Order by id ASC;
+
+1341. Movie Rating
+WITH CTE as (
+    SELECT R.movie_id, M.title, R.user_id, U.name, R.rating, R.created_at
+    FROM MovieRating R
+    LEFT JOIN Movies M ON R.movie_id = M.movie_id
+    LEFT JOIN Users U ON R.user_id = U.user_id
+)
+
+SELECT name as results
+FROM
+    (
+    SELECT name,
+        ROW_NUMBER() OVER (ORDER by COUNT(*) DESC, name ASC) as row_num
+    FROM CTE
+    GROUP BY user_id
+    ) ranked
+WHERE row_num = 1
+
+UNION ALL
+
+Select title as results
+FROM (
+    SELECT  title,
+        ROW_NUMBER() OVER (ORDER by AVG(rating) DESC, title ASC) as row_num
+    FROM CTE
+    WHERE created_at >= '2020-02-01' AND created_at < '2020-03-01'
+    GROUP BY movie_id
+
+ ) ranked
+ where row_num = 1
+;
+1321. Restaurant Growth
+WITH CTE as (
+SELECT visited_on, SUM(amount) as daily_amount
+FROm Customer
+GROUP BY visited_on
+),
+
+windowed AS (
+    SELECT visited_on,
+SUM(daily_amount) OVER (ORDER by visited_on ROWS BETWEEN 6 preceding and current row) as amount,
+ROUND(AVG(daily_amount) OVER (ORDER BY visited_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) as average_amount
+FROM CTE
+)
+
+SELECT * FROM windowed
+WHERE visited_on >= (SELECT min(visited_on) + INTERVAL 6 DAY FROM Customer);
+
+
+602. Friend Requests II: Who Has the Most Friends
+With cte As (
+    SELECT requester_id as id FROM RequestAccepted
+
+UNION ALL
+
+SELECT accepter_id as id from RequestAccepted
+
+)
+
+Select id, count(id) as num from cte group by id
+ORDER by num DESC LIMIT 1
+
+585. Investments in 2016
+WITH CTE as (
+    SELECT pid
+    FROM Insurance
+    GROUP BY lat, lon
+    HAVING COUNT(*) = 1
+)
+
+SELECT ROUND(SUM(tiv_2016), 2) as tiv_2016
+FROM Insurance
+where tiv_2015 in (Select tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(tiv_2015) > 1)
+AND pid in (SELECT pid from CTE)
+
+185. Department Top Three Salaries
+WITH CTE As (
+    SELECT
+    -- E.id as employee_id,
+    E.name as Employee,
+    E.salary as Salary,
+    -- E.departmentId as emp_dep_id,
+    D.name as Department,
+    DENSE_RANK() OVER (PARTITION by E.departmentId ORDER BY E.salary DESC) as salary_rank
+    From Employee E
+    LEFT JOIN Department D ON
+    E.departmentID = D.id
+
+)
+SELECT Employee, Salary, Department FROM CTE WHERE salary_rank <= 3
+
 'Advanced String Functions / Regex / Clause'
+
 1667. Fix Names in a Table
 SELECT user_id,
 CONCAT(UPPER(SUBSTRING(name, 1, 1)), LOWER(SUBSTRING(name, 2, 1000))) as name
@@ -323,7 +435,68 @@ FROM USers
 ORDER by user_id;
 
 1527. Patients With a Condition
+SELECT *
+FROM Patients
+Where conditions REGEXP '(^| )DIAB1'
+;
+
+196. Delete Duplicate Emails
+-- USE DELETE, not select
+-- DELETE All duplicate emails
+--     keep one email with the smallest Id
+-- Create a query to get all the min IDS for a given email
+-- Delete all emails where the ID doesn't match that
+
+DELETE FROM Person where id not in (
+    Select id from (
+    SELECT min(id) as id FROM Person GROUP By email
+    ) as ids_to_keep
+
+    )
+;
+176. Second Highest Salary
+with rank_table as (
+    SELECT id, salary,
+    DENSE_RANK() OVER (ORDER by salary DESC) as salary_rank
+    FROM Employee
+)
+
+SELECT
+MAX(salary) as SecondHighestSalary
+FROM rank_table
+Where salary_rank = 2
+;
 
 
-1517
+
+1484. Group Sold Products By The Date
+-- No primary key, duplicates allowed
+-- output = Date, num_sold, concat(product)
+-- It should be distinct products I'd imagine
+
+SELECT
+sell_date,
+COUNT(DISTINCT(product)) as num_sold,
+GROUP_CONCAT(DISTINCT(product)) as products
+FROM Activities
+GROUP BY sell_date
+
+1327. List the Products Ordered in a Period
+# Write your MySQL query statement below
+-- At least 100 units ordered in Feb 2020, and their amount
+-- ordered by any order
+-- Output (product_name, unit)
+
+-- Strategy
+-- 1) Left join Products, Orders -> filter by order_date using range operators, SUM(units), having sum >= 100
+
+Select product_name, SUM(unit) as unit
+FROM Products P
+LEft JOIN Orders O
+ON P.product_id = O.product_id
+WHERE order_date >= '2020-02-01' and order_date < '2020-03-01'
+GROUP BY P.product_id
+HAVING SUM(unit) >= 100
+
+1517. Find Users With Valid E-Mails
 SELECT * from Users where mail REGEXP  '^[a-zA-Z][[:alnum:]_.-]*@leetcode\\.com$' COLLATE utf8mb4_bin;
