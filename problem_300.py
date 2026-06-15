@@ -14,7 +14,7 @@ class Solution:
         if start == n: return 0
         length = 1
         target = nums[start]
-        for j in range(start, n):
+        for j in range(start + 1, n):
             if nums[j] > target:
                 length = max(length, 1 + self.dp_top_down(nums, j, memo))
         memo[start] = length
