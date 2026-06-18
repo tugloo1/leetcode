@@ -5,20 +5,37 @@ from unittest import TestCase
 class Solution:
     def lengthOfLIS(self, nums: List[int]) -> int:
         memo = {}
-        return max(self.dp_top_down(nums, i, memo)for i in range(len(nums)))
+        # return max(self.dp_top_down(nums, i, memo)for i in range(len(nums)))
+        return self.dp_bottom_up(nums)
 
     def dp_top_down(self, nums: List[int], start: int, memo) -> int:
+        # X(i): Longest subsequence starting at ith position that contains the ith element
         if start in memo:
             return memo[start]
+        # Base Case:
+        if start >= len(nums):
+            return 0
+        c = nums[start]
+        longest = 1
+        for i in range(start + 1, len(nums)):
+            if nums[i] > c:
+                longest = max(longest, 1 + self.dp_top_down(nums, i, memo))
+
+        memo[start] = longest
+        return longest
+
+    def dp_bottom_up(self, nums):
+        a = [1] * len(nums)
         n = len(nums)
-        if start == n: return 0
-        length = 1
-        target = nums[start]
-        for j in range(start + 1, n):
-            if nums[j] > target:
-                length = max(length, 1 + self.dp_top_down(nums, j, memo))
-        memo[start] = length
-        return length
+        for i in reversed(range(n)):
+            for j in range(i, n):
+                if nums[j] > nums[i]:
+                    a[i] = max(a[i], 1 + a[j])
+        return max(a)
+
+
+
+
 
 
 

@@ -9,25 +9,26 @@ class Solution:
         player2 = possible - player1
         return player1 >= player2
 
-    def top_down_dp(self, nums, i, j, player1: bool, memo: dict):
-        t = (i, j, player1)
+    def top_down_dp(self, nums, i, j, player1: bool, memo: dict) -> int:
+        # X(i, j, is_player1): The maximum points player1 can win from [i, j] coins
+        # Relation: max[ (i+1, j, not player1), (i, j+1, not player1)
+        # Relation:  min [ (i+1, j, player1), (i, j + 1, player1) ]
+        # Basecase: if i == j, return nums[i], else 0
+        t = (i, j)
         if t in memo:
             return memo[t]
         if i == j:
-            if player1:
-                memo[t] = nums[i]
-            else:
-                memo[t] = 0
-            return memo[t]
+            return nums[i] if player1 else 0
         if player1:
-            c1 = nums[i] + self.top_down_dp(nums, i + 1, j, False, memo)
-            c2 = nums[j] + self.top_down_dp(nums, i, j - 1, False, memo)
-            memo[t] = max(c1, c2)
+            memo[t] = max(nums[i] + self.top_down_dp(nums, i+1, j, False, memo),
+                          nums[j] + self.top_down_dp(nums, i, j - 1, False, memo))
         else:
-            c1 = self.top_down_dp(nums, i + 1, j, True, memo)
-            c2 = self.top_down_dp(nums, i,  j - 1, True, memo)
-            memo[t] = min(c1, c2)
+            memo[t] = min(self.top_down_dp(nums, i+1, j, True, memo), self.top_down_dp(nums, i, j - 1, True, memo))
+
         return memo[t]
+
+    def bottom_up_dp(self, nums):
+        pass
 
 
 class T(TestCase):
