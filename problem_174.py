@@ -21,18 +21,17 @@ class Solution:
         if j + 1 < c:
             right = self.top_down_dp(i, j + 1, dungeon, memo)
             opts.append(right)
-        elif i + 1 < r:
-            left = self.top_down_dp(i + 1, j, dungeon, memo)
-            opts.append(left)
+        if i + 1 < r:
+            bottom = self.top_down_dp(i + 1, j, dungeon, memo)
+            opts.append(bottom)
         a = dungeon[i][j]
-        if not opts:
-            min_energy_required = -1 * a
-        else:
-            min_energy_required = min(opts) - a
-        if min_energy_required < 0:
-            memo[t] = 1
-        else:
-            memo[t] = min_energy_required
+
+        if opts == []: opts.append(0)
+
+        min_energy = -1 * a + min(opts)
+        if min_energy < 0:
+            min_energy = 0
+        memo[t] = min_energy
         return memo[t]
 
 
@@ -41,9 +40,10 @@ class T(TestCase):
     def setUp(self) -> None:
         self.s = Solution()
         self.cases = [
-            # ([[2,-3]], 2),
+            ([[2,-3]], 2),
+            ([[100]], 1),
             ([[-2, 5, -3]], 3),
-            # ([[-2,-3,3],[-5,-10,1],[10,30,-5]], 7)
+            ([[-2,-3,3],[-5,-10,1],[10,30,-5]], 7)
         ]
 
     def test_(self):

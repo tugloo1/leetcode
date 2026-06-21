@@ -50,10 +50,10 @@ class Solution:
         if root.val == val:
             return root
         else:
-            if val > root.val:
-                return self.find_node_with_val(root.right, val)
-            else:
-                return self.find_node_with_val(root.left, val)
+            found1 = self.find_node_with_val(root.left, val)
+            if found1: return found1
+            found2 = self.find_node_with_val(root.right, val)
+
 
 from collections import deque
 
@@ -90,5 +90,7 @@ if __name__ == '__main__':
     root = list_to_bst(a)
     b = [4,1,2]
     subroot = list_to_bst(b)
+
+    b = [3,4,5,1,2,None,null,null,null,0]
     s = Solution()
     print(s.isSubtree(root, subroot))
