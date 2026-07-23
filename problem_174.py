@@ -3,36 +3,42 @@ from unittest import TestCase
 
 class Solution:
     def calculateMinimumHP(self, dungeon: List[List[int]]) -> int:
-        memo = {}
-        a = 1 + self.top_down_dp(0, 0, dungeon, memo)
-        return a
+        return self.top_down_dp(dungeon)
 
-    def top_down_dp(self, i, j, dungeon, memo):
-        # X(I, j) = The amount of health I need such that if I started at room (i, j), i can make it to thend
-        # Recurrence: -dungeon[i][j] + min(right_room_min, bottom_room_min)
-        t = (i, j)
-        if t in memo:
-            return memo[t]
+    def top_down_dp(self, dungeon):
+        memo = {}
         r = len(dungeon)
         c = len(dungeon[0])
-        # Bases Cases
+        min_last = -1 * dungeon[r-1][c-1]
+        if min_last <= 0:
+            min_last = 1
+        else:
+            min_last += 1
+        memo[(r-1, c-1)] = min_last
 
-        opts = []
-        if j + 1 < c:
-            right = self.top_down_dp(i, j + 1, dungeon, memo)
-            opts.append(right)
-        if i + 1 < r:
-            bottom = self.top_down_dp(i + 1, j, dungeon, memo)
-            opts.append(bottom)
-        a = dungeon[i][j]
 
-        if opts == []: opts.append(0)
+        def dp(i, j):
+            t = (i, j)
+            if t in memo: return memo[t]
+            if (i >= r) ^ (j >= c):
+                memo[t] = float('inf')
+                return memo[t]
 
-        min_energy = -1 * a + min(opts)
-        if min_energy < 0:
-            min_energy = 0
-        memo[t] = min_energy
-        return memo[t]
+            step1 = min(dp(i + 1, j), dp(i, j + 1))
+            step2 = -1 * dungeon[i][j]
+            step3 = step1 + step2
+            if step3 <= 0:
+                step3 = 1
+            memo[t] = step3
+            return step3
+
+
+        return dp(0, 0)
+        # X(i, j) the min amount of health I need if I were to start out at node (i, j) to reach the end
+        # min = 1
+        # Recurrence: X(i, j) = 1 + min(X(i+1, j), X(i, j+1)) + -1 * dungeon[i][j]
+        # Todo think about whether or not it should be 1
+        # Base case: if i >= r return positive inf, i j >= c return positive inf
 
 
 

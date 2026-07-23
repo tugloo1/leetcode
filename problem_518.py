@@ -7,33 +7,17 @@ class Solution:
         return self.top_down_dp(amount, coins)
 
     def top_down_dp(self, amount, coins):
-        # X(amount, max_coin): The number of combinations using coins when you're allowed to use only the max coin
-        # Recurrence: for coin [1..max_coin] where I can subtract coin from amount and still get back number of combinations, sum all of them
-        # If amount == 0: return 1 #
-        # Big Oh(amount * len(coins) * len(coins))
-        # X(5, 5) = X(0, 5) + [ X(3, 2)                    ] + X(4, 1)
-        #            1 (5).   [X(1, 2) +           X(2, 1)  ] + X(3, 1)
-        #             1 (5)     2 +1 + 1 + 1,         2 + 2+ 1+ 1          1(1 + 1 + 1 + 1 + 1)
         memo = {}
-        n = len(coins)
 
-        def dp(amount, max_coin):
-            t = (amount, max_coin)
-            if t in memo:
-                return memo[t]
-            if amount == 0: return 1
-            total = 0
-            for i in range(0, n):
-                denomination = coins[i]
-                if denomination > max_coin:
-                    break
-                if denomination <= amount:
-                    total += dp(amount - denomination, denomination)
+        def dp(amount):
+            # X(i) = The number of combinations (order does not matter) for a given amount we can make with coins
+            # Recurrence: X(i) = sum[ dp(amount - coin) for all coin that is less than amount]
+            # amount = 5, coins = [1, 2, 5]
+            # X(5 - 5) + X(5 - 2) +    X(5- 1)
+            #             X(1) + X(2)   + X(4-1) + X(4-2)
+            # [5, 2 + 2 + 1, 2 + 1 + 1 + ,  1 + 1 + 2 + 1, 1 + 1 + 2 + 1
 
-            memo[t] = total
-            return total
-
-        return dp(amount, coins[-1])
+        return dp(amount)
 
 
     def bottom_up_dp(self, amount, coins):
@@ -82,4 +66,4 @@ class T(TestCase):
 
     def test_(self):
         for amount, coins, correct in self.cases:
-            self.assertEqual(self.s.bottom_up_dp(amount, coins), correct)
+            self.assertEqual(self.s.top_down_dp(amount, coins), correct)

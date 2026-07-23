@@ -1,5 +1,6 @@
 from unittest import TestCase
 from typing import List, Set
+from queue import Queue
 """
 Given a 2d grid map of '1's (land) and '0's (water), count the number of islands.
 An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.
@@ -15,17 +16,31 @@ class IslandFinder(object):
 
     def determine_num_of_islands(self):
         islands = 0
-        full_visited = set()
         for i in range(self.rows):
             for j in range(self.cols):
                 node = (i, j)
-                if self.island[i][j] == '1' and node not in full_visited:
-                    sub_visited = set()
-                    o = self.dfs_recursive_island_search(sub_visited, node)
-                    if o:
-                        islands += 1
-                        full_visited = full_visited.union(o)
+                if self.island[i][j] == '1':
+                    self.squash_island(node)
+                    islands += 1
+
         return islands
+
+    def get_valid_neighbors(self, node):
+        r, c = node
+        ns = [(r+1, c), (r-1, c), (r, c+1), (r, c- 1)]
+        for i, j in ns:
+            if 0 <= i < self.rows and 0 <= j < self.cols and self.island[i][j] == '1':
+                yield (i, j)
+
+    def squash_island(self,  node):
+        q = Queue()
+        q.put(node)
+        while not q.empty():
+            node = q.get()
+            i, j = node
+            self.island[i][j] = '0'
+            for nei in self.get_valid_neighbors(node):
+                q.put(nei)
 
     def get_adjacent_indicies(self, row_index: int, col_index: int):
         indicies = [(row_index - 1, col_index),
