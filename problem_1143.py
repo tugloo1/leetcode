@@ -50,6 +50,13 @@ class T(TestCase):
         ('heiroglyphology', 'michaelangelo', 5, 'hello'),
         ]
 
+    def test_dp(self):
+        for case in self.cases:
+            self.assertEqual(
+                self.s.longestCommonSubsequence(case[0], case[1]),
+                case[2]
+            )
+
     def test_dp_top_down(self):
         for case in self.cases:
             self.assertEqual(

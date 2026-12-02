@@ -30,3 +30,24 @@ class Solution:
             depth += 1
         return depth
 
+    def max_depth_dfs(self, root: TreeNode | None) -> int:
+        if not root: return 0
+        stack = [root]
+        max_depth = 1
+
+        def dfs():
+            nonlocal max_depth
+            max_depth = max(max_depth, len(stack))
+            top = stack[-1]
+            left, right = top.left, top.right
+            if left:
+                stack.append(left)
+                dfs()
+                stack.pop()
+            if right:
+                stack.append(right)
+                dfs()
+                stack.pop()
+        dfs()
+        return max_depth
+

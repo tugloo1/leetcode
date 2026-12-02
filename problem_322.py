@@ -75,3 +75,19 @@ class T(TestCase):
             )
 
 
+
+def fn(notification, k): # k's length will be [3,100]
+    if len(notification) <= k:
+        return notification
+    msgs = notification.split(' ')
+    k -= 3
+    output = ''
+    for msg in msgs:
+        frontier = len(msg) + 1
+        if frontier <= k:
+            output = output + msg + ' '
+            k -= frontier
+        else:
+            output = output + '...'
+            break
+    return output
